@@ -1,0 +1,46 @@
+Step 5 — Test and Evaluation
+============================
+
+Test run
+--------
+The full provided quote_requests_sample.csv dataset was run (20 requests) using the
+database-backed deterministic fallback so that all scenarios could complete in a
+bounded test pass. test_results.csv is the resulting interaction log. Live
+smolagents orchestration is covered separately by smoke tests.
+
+Outcome summary
+---------------
+- 20 scenarios processed.
+- 15 responses contain a finalized sale.
+- 3 responses contain clear impossible-delivery rejections.
+- 1 response contains a clear unrecognized-item rejection.
+- Therefore, the run fulfills at least three orders and rejects at least one order,
+  as required.
+
+Impossible constraints
+----------------------
+The sales tool now checks supplier delivery timing against customer deadlines after
+accounting for same-date reorder transactions. Representative clear rejections:
+
+- Request 14: A4 paper and poster paper supplier delivery was April 16, after the
+  April 15 deadline.
+- Request 16: construction paper supplier delivery was April 17, after the April 15
+  deadline.
+- Request 19: glossy and matte paper supplier delivery was April 22, after the
+  April 20 deadline.
+
+Request 20 is also explicitly rejected because the requested concert items are not
+recognized inventory products.
+
+Pricing
+-------
+The quoting tool uses exact starter catalog unit prices, quantity-based 5%/10%
+bulk discounts, and search_quote_history matched results/median fallback.
+test_results.csv contains the calculated quote text for each recognized request.
+
+Evaluation notes
+----------------
+The test pass demonstrates database state changes, at least three successful sales,
+and clear unfulfilled outcomes. Areas that can differ under live LLM orchestration
+are natural-language delegation and final-answer phrasing, while deterministic
+fallback behavior remains the reproducible baseline.

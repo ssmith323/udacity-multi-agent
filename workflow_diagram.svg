@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850">
+  <rect width="1400" height="850" fill="#f8fafc"/>
+  <style>
+    .box { fill: white; stroke: #334155; stroke-width: 2; }
+    .agent { fill: #dbeafe; stroke: #2563eb; stroke-width: 2; }
+    .db { fill: #dcfce7; stroke: #16a34a; stroke-width: 2; }
+    .tool { fill: #fef3c7; stroke: #d97706; stroke-width: 2; }
+    .outside { fill: #f3e8ff; stroke: #9333ea; stroke-width: 2; }
+    .text { font-family: Arial, sans-serif; fill: #0f172a; font-size: 18px; text-anchor: middle; }
+    .small { font-family: Arial, sans-serif; fill: #334155; font-size: 15px; text-anchor: middle; }
+    .arrow { stroke: #475569; stroke-width: 3; fill: none; marker-end: url(#arrowhead); }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#475569"/>
+    </marker>
+  </defs>
+  <text x="700" y="38" class="text" font-size="28" font-weight="bold">Beaver's Choice Paper Company — Multi-Agent Workflow</text>
+
+  <rect class="box" x="35" y="105" width="180" height="75" rx="10"/>
+  <text x="125" y="137" class="text">Customer Inquiry</text>
+  <text x="125" y="163" class="small">strictly text input</text>
+
+  <rect class="agent" x="275" y="105" width="190" height="75" rx="10"/>
+  <text x="370" y="137" class="text">Orchestrator Agent</text>
+  <text x="370" y="163" class="small">classify, delegate, assemble; no DB writes</text>
+
+  <rect class="agent" x="560" y="75" width="210" height="75" rx="10"/>
+  <text x="665" y="107" class="text">Inventory Agent</text>
+  <text x="665" y="133" class="small">stock/reorder/supplier reports only</text>
+  <rect class="agent" x="560" y="190" width="210" height="75" rx="10"/>
+  <text x="665" y="222" class="text">Sales/Quoting Agent</text>
+  <text x="665" y="248" class="small">history/pricing + sale transaction</text>
+  <rect class="agent" x="560" y="305" width="210" height="75" rx="10"/>
+  <text x="665" y="337" class="text">CustomerAgent</text>
+  <text x="665" y="363" class="small">customer context + negotiation</text>
+  <rect class="agent" x="560" y="420" width="210" height="75" rx="10"/>
+  <text x="665" y="452" class="text">BusinessAdvisorAgent</text>
+  <text x="665" y="478" class="small">transaction analysis + recommendations</text>
+
+  <rect class="db" x="870" y="190" width="235" height="75" rx="10"/>
+  <text x="987" y="222" class="text">SQLite Database</text>
+  <text x="987" y="248" class="small">inventory • quotes • transactions</text>
+
+  <rect class="outside" x="1160" y="190" width="205" height="75" rx="10"/>
+  <text x="1262" y="222" class="text">Outside World</text>
+  <text x="1262" y="248" class="small">supplier / delivery service</text>
+
+  <rect class="box" x="870" y="305" width="235" height="75" rx="10"/>
+  <text x="987" y="337" class="text">Text Response</text>
+  <text x="987" y="363" class="small">status • quote • confirmation</text>
+
+  <path class="arrow" d="M215 142 H275"/>
+  <path class="arrow" d="M465 142 H515 Q530 142 530 112 H560"/>
+  <path class="arrow" d="M465 142 H560"/>
+  <path class="arrow" d="M465 142 H515 Q530 142 530 342 H560"/>
+
+  <path class="arrow" d="M770 112 H820 Q840 112 840 205 V225 H870"/>
+  <path class="arrow" d="M770 227 H870"/>
+  <path class="arrow" d="M770 342 H820 Q840 342 840 250 V227 H870"/>
+  <path class="arrow" d="M1105 227 H1160"/>
+  <path class="arrow" d="M987 265 V305"/>
+
+  <path class="arrow" d="M770 112 H805 Q825 112 825 285 H870"/>
+  <path class="arrow" d="M770 227 H870"/>
+  <path class="arrow" d="M770 342 H870"/>
+  <text x="840" y="295" class="small">worker result → orchestrator assembly</text>
+
+  <text x="700" y="445" class="text" font-size="23">Shared Database &amp; Operational Tools</text>
+  <rect class="tool" x="35" y="485" width="250" height="130" rx="10"/>
+  <text x="160" y="510" class="text">InventoryAgent tools</text>
+  <text x="160" y="537" class="small">Purpose: check stock/reorder</text>
+  <text x="160" y="561" class="small">get_stock_level / get_all_inventory</text>
+  <text x="160" y="585" class="small">create_transaction</text>
+  <text x="160" y="607" class="small">get_supplier_delivery_date</text>
+
+  <rect class="tool" x="315" y="485" width="250" height="130" rx="10"/>
+  <text x="440" y="510" class="text">QuotingAgent tools</text>
+  <text x="440" y="537" class="small">Purpose: price requested items</text>
+  <text x="440" y="561" class="small">search_quote_history</text>
+  <text x="440" y="585" class="small">Catalog unit prices (starter data)</text>
+  <text x="440" y="607" class="small">Output: quote + matched median</text>
+
+  <rect class="tool" x="595" y="485" width="250" height="130" rx="10"/>
+  <text x="720" y="510" class="text">SalesAgent tools</text>
+  <text x="720" y="537" class="small">Purpose: feasibility / final sale</text>
+  <text x="720" y="561" class="small">get_stock_level</text>
+  <text x="720" y="585" class="small">create_transaction / get_supplier_delivery_date</text>
+  <text x="720" y="607" class="small">Output: confirmed or rejected sale</text>
+
+  <rect class="tool" x="875" y="485" width="250" height="130" rx="10"/>
+  <text x="1000" y="510" class="text">Inventory/Sales health tools</text>
+  <text x="1000" y="537" class="small">Purpose: pre-sale/system health</text>
+  <text x="1000" y="561" class="small">get_cash_balance</text>
+  <text x="1000" y="585" class="small">generate_financial_report</text>
+  <text x="1000" y="607" class="small">setup only: generate_sample_inventory / init_database</text>
+
+  <rect class="box" x="1155" y="485" width="210" height="130" rx="10"/>
+  <text x="1260" y="516" class="text">Agent count</text>
+  <text x="1260" y="552" class="small">1 orchestrator</text>
+  <text x="1260" y="578" class="small">+ 4 specialized roles</text>
+  <text x="1260" y="604" class="small">= 5 total (maximum 5)</text>
+
+  <path class="arrow" d="M665 150 V430 Q665 460 160 460 V485"/>
+  <path class="arrow" d="M665 265 V430 Q665 460 440 460 V485"/>
+  <path class="arrow" d="M665 380 V430 Q665 460 720 460 V485"/>
+  <text x="785" y="455" class="small">agent request ↓ tool input; tool result ↑ agent</text>
+  <text x="1000" y="455" class="small">Inventory/Sales health readback</text>
+  <path class="arrow" d="M770 112 H840 Q850 112 850 430 Q850 455 1000 455 V485"/>
+
+  <text x="700" y="675" class="text" font-size="23">Required Sequence</text>
+  <rect class="box" x="35" y="710" width="220" height="95" rx="10"/>
+  <text x="145" y="743" class="text">1. Receive inquiry</text>
+  <text x="145" y="772" class="small">Parse items, quantities, date</text>
+  <rect class="box" x="285" y="710" width="220" height="95" rx="10"/>
+  <text x="395" y="743" class="text">2. Check inventory</text>
+  <text x="395" y="772" class="small">Reorder if needed</text>
+  <rect class="box" x="535" y="710" width="220" height="95" rx="10"/>
+  <text x="645" y="743" class="text">3. Generate quote</text>
+  <text x="645" y="772" class="small">History + bulk discount</text>
+  <rect class="box" x="785" y="710" width="220" height="95" rx="10"/>
+  <text x="895" y="743" class="text">4. Fulfill / decline</text>
+  <text x="895" y="772" class="small">Stock + delivery timeline</text>
+  <rect class="box" x="1035" y="710" width="330" height="95" rx="10"/>
+  <text x="1200" y="743" class="text">5. Return text result</text>
+  <text x="1200" y="772" class="small">Update cash, inventory, and transaction records</text>
+</svg>

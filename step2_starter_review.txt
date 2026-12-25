@@ -1,0 +1,77 @@
+Step 2 — Starter Code Review
+============================
+
+Purpose of each provided starter helper
+---------------------------------------
+
+generate_sample_inventory(paper_supplies, coverage=0.4, seed=137)
+Creates a reproducible subset of the paper catalog with randomly generated stock
+levels and unit prices. init_database uses it to create the initial inventory.
+
+init_database(db_engine, seed=137)
+Initializes the SQLite schema and seed data: transactions, quote requests, historical
+quotes, inventory, starting cash, and opening stock. It is called once before test
+scenarios and returns the supplied database engine.
+
+create_transaction(item_name, transaction_type, quantity, price, date)
+Appends a stock_orders or sales transaction to SQLite. Inventory and cash calculations
+derive their values from these records. Reordering and finalized sales use this helper.
+
+get_all_inventory(as_of_date)
+Returns an item-to-positive-stock dictionary for all products as of a date. It is
+wrapped as the all_inventory_snapshot tool and assigned to InventoryAgent and
+SalesAgent.
+
+get_stock_level(item_name, as_of_date)
+Returns a one-row stock DataFrame for one exact item and date. Inventory checks,
+reorders, and sales use it.
+
+get_supplier_delivery_date(input_date_str, quantity)
+Estimates supplier delivery date using quantity-based lead times. It is wrapped as
+supplier_timeline and used by InventoryAgent/reorder logic.
+
+get_cash_balance(as_of_date)
+Calculates cash from sales and stock-order transaction values through a date. It is
+wrapped as cash_balance and assigned to InventoryAgent and SalesAgent.
+
+generate_financial_report(as_of_date)
+Combines cash, inventory valuation, total assets, inventory summary, and top-selling
+products. It is wrapped as financial_health_report and assigned to InventoryAgent
+and SalesAgent for internal health checks.
+
+search_quote_history(search_terms, limit=5)
+Queries matching historical quote requests/explanations and returns quote metadata.
+The quoting agent's historical_quote tool calls it with recognized item names.
+
+Starter stub/run_test_scenarios
+-------------------------------
+The bottom-of-file test stub initializes the database, sorts the sample requests,
+appends each request date, invokes the multi-agent system, updates reported state,
+prints responses/financial state, and writes test_results.csv.
+
+Helper-to-agent/tool mapping
+----------------------------
+- InventoryAgent: get_stock_level, get_all_inventory, get_supplier_delivery_date,
+  get_cash_balance, generate_financial_report, and create_transaction.
+- QuotingAgent: search_quote_history plus catalog prices and starter quote pricing.
+- SalesAgent: get_stock_level, get_all_inventory, get_cash_balance,
+  generate_financial_report, create_transaction, and delivery timing.
+- Orchestration: init_database and run_test_scenarios coordinate setup/testing.
+- generate_sample_inventory is used by init_database.
+
+Every starter helper is therefore either used directly or wrapped by an agent tool.
+
+Step 1 update
+-------------
+The diagram's tools should be understood as concrete starter-helper-backed tools:
+
+- inventory_status -> get_stock_level
+- all_inventory_snapshot -> get_all_inventory
+- reorder_supplies -> get_stock_level + create_transaction
+- supplier_timeline -> get_supplier_delivery_date
+- historical_quote -> search_quote_history
+- cash_balance -> get_cash_balance
+- financial_health_report -> generate_financial_report
+- finalize_sale -> get_stock_level + create_transaction
+- setup/test orchestration -> init_database + generate_sample_inventory +
+  run_test_scenarios

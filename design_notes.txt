@@ -1,0 +1,82 @@
+Beaver's Choice Multi-Agent System
+==================================
+
+Final submission support: see reflective_report.txt for the Step 6 evaluation,
+strengths, areas for improvement, and at least two further improvement proposals.
+
+Overview
+--------
+This project implements a text-in/text-out inventory, quoting, and sales workflow for
+the Beaver's Choice Paper Company using smolagents and SQLite. The system has three
+specialized smolagents agents: InventoryAgent, QuotingAgent, and SalesAgent. A
+Python orchestration routine routes requests by intent, selects the relevant agents,
+and supplies a deterministic fallback if the configured model service is unavailable.
+The conceptual orchestrator and three specialized agents remain within the maximum
+of five agents.
+
+Workflow
+--------
+The workflow diagram is workflow_diagram.svg. A text request is classified as
+inventory, quote, and/or sale work. Inventory requests check database stock and
+invoke reorder logic where appropriate. Quote requests calculate item totals from
+the starter catalog, apply bulk discounts, and compare with historical quote data.
+Sale requests check all requested items for sufficient stock before recording sales
+transactions. The response is returned as text and test scenarios are logged to
+test_results.csv.
+
+Agents and tools
+----------------
+InventoryAgent uses inventory_status and reorder_supplies. It resolves recognized
+request items to exact inventory names, reports available quantities, and records
+a stock_orders transaction for shortages. Reorder quantities are sized to at least
+500 units or the requested quantity.
+
+QuotingAgent uses historical_quote. It calculates quantity times unit price, applies
+10% for quantities of at least 500 and 5% for quantities of at least 100, and reports
+the historical median quote for context.
+
+SalesAgent uses finalize_sale. It rejects the sale if any requested item is
+insufficient and otherwise records sales transactions and their discounted total.
+Transaction dates come from the Date of request appended by the test runner.
+
+Database and accuracy controls
+------------------------------
+The starter SQLite helpers remain the source of truth for inventory and cash.
+create_transaction is used for both stock_orders and sales. Inventory is calculated
+from transactions by get_stock_level and get_all_inventory. Item aliases are mapped
+to the canonical names in paper_supplies, and tools validate that a requested item
+has a known unit price.
+
+Bulk quotes are calculated deterministically rather than copied verbatim from
+historical records. Historical quote data is loaded from the SQLite quotes table
+and included as a median reference. The sales tool does not create a partial sale:
+all items must be available before a transaction is recorded.
+
+Running
+-------
+Use Python 3.12 and install requirements.txt, including smolagents. Configure
+UDACITY_OPENAI_API_KEY (or OPENAI_API_KEY) and OPENAI_BASE_URL (or
+UDACITY_OPENAI_BASE_URL), or run without model credentials to use deterministic
+fallback behavior. The expected Udacity model is gpt-6-luna with reasoning_effort
+set to "none". Run project_starter.py from the project directory.
+
+Testing
+-------
+Run test scenarios with:
+
+    .venv/bin/python project_starter.py
+
+The runner initializes the database, processes quote_requests_sample.csv in date
+order, prints agent responses and financial state, writes test_results.csv, and
+prints the final financial report. Additional focused tests should cover:
+
+1. inventory-only request;
+2. quote-only request;
+3. sale with sufficient stock;
+4. sale with insufficient stock; and
+5. reorder behavior.
+
+Submission files
+----------------
+The implementation is contained in project_starter.py, as required. The workflow
+is workflow_diagram.svg and this file documents the design and requirement coverage.

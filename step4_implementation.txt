@@ -1,0 +1,39 @@
+Step 4 — Implementation
+=======================
+
+Implementation approach
+-----------------------
+The project is implemented with smolagents' ToolCallingAgent and OpenAI-compatible
+model interface. The running system now contains four agents:
+
+1. OrchestratorAgent — classifies text requests and delegates to worker tools.
+2. InventoryAgent — inventory checks, reorders, supplier timing, cash, and reports.
+3. QuotingAgent — historical quote search and deterministic pricing.
+4. SalesAgent — inventory availability and sale transaction completion.
+
+Orchestrator delegation
+-----------------------
+The orchestrator is a real smolagents agent rather than only a Python if/else router.
+It has three delegation tools:
+
+- delegate_inventory -> InventoryAgent
+- delegate_quote -> QuotingAgent
+- delegate_sale -> InventoryAgent and SalesAgent
+
+The main call_your_multi_agent_system function invokes OrchestratorAgent when model
+configuration is available. If the model or service is unavailable, it uses the
+documented deterministic Python fallback, which preserves core behavior.
+
+Helper coverage
+---------------
+The starter helper functions are used through specialist tools or setup/test flow:
+init_database, generate_sample_inventory, create_transaction, get_all_inventory,
+get_stock_level, get_supplier_delivery_date, get_cash_balance,
+generate_financial_report, and search_quote_history.
+
+Verification
+------------
+- project_starter.py compiles successfully.
+- Deterministic inventory, quote, and sale smoke tests pass.
+- A live configured OrchestratorAgent -> QuotingAgent -> historical_quote flow
+  successfully returned a quote.

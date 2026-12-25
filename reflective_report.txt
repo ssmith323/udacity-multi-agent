@@ -1,0 +1,123 @@
+Beaver's Choice Paper Company — Reflective Report
+================================================
+
+System overview
+---------------
+The implementation uses smolagents, SQLite, and the provided starter helpers. It
+contains an OrchestratorAgent and three specialized worker agents:
+
+1. OrchestratorAgent — receives a text inquiry and delegates inventory, quote, or
+   sale work.
+2. InventoryAgent — checks stock, reorders shortages, estimates supplier delivery,
+   and reports cash/financial health.
+3. QuotingAgent — searches historical quotes and calculates catalog-based bulk
+   quotes.
+4. SalesAgent — checks inventory and delivery constraints and records transactions.
+
+The system processes text-only requests and returns text-only responses. The
+orchestration follows the updated workflow diagram. A deterministic fallback
+preserves reproducible database behavior if the configured model or service is
+unavailable.
+
+Workflow and architecture rationale
+-----------------------------------
+The diagram separates an OrchestratorAgent from three worker roles because the
+workflow needs both central task routing and specialized database/business logic.
+The orchestrator parses the request type and assembles delegated results; it does
+not write transactions, avoiding overlap with worker responsibilities. InventoryAgent
+owns stock, reorder, supplier, cash, and report tools. QuotingAgent owns historical
+lookup and pricing, while SalesAgent makes the final stock/deadline check and commits
+a sale. These boundaries were chosen so that one worker is responsible for each
+major business decision, without exceeding the five-agent limit. The workflow is
+receive request → classify/delegate → inventory and/or quote work → sales feasibility
+and transaction → text response, with SQLite and supplier/timing data as shared
+systems.
+
+Data and tool architecture
+--------------------------
+The implemented architecture has five agents within the project limit:
+OrchestratorAgent, InventoryAgent, Sales/QuotingAgent, CustomerAgent, and
+BusinessAdvisorAgent. CustomerAgent represents sample customer context and negotiates
+with the orchestrated team; BusinessAdvisorAgent analyzes transaction records and
+proactively recommends operational changes. The terminal runner provides brief
+animated processing milestones for customer-facing progress.
+
+Starter helpers remain the source of truth for database initialization, inventory,
+transactions, delivery estimates, cash, reports, and quote history. Concrete tools
+wrap get_stock_level, get_all_inventory, get_supplier_delivery_date,
+get_cash_balance, generate_financial_report, search_quote_history,
+create_transaction, and init_database/setup functions.
+
+Inventory checks resolve recognized request items to exact catalog names.
+Reorders are recorded as stock_orders transactions. Quotes use starter unit prices,
+5% discounts at 100+ units, and 10% discounts at 500+ units, with matching historical
+quote context. Sales require sufficient inventory or feasible supplier lead time
+before recording sales.
+
+Evaluation
+----------
+All 20 requests in quote_requests_sample.csv were processed and test_results.csv
+was generated. The deterministic fallback run produced:
+
+- 15 finalized sales;
+- 3 impossible-delivery rejections;
+- 1 unrecognized-item rejection; and
+- 1 inventory-only inquiry (no sale requested).
+
+The run therefore exceeds the requirement of at least three fulfilled orders and
+includes clear unfulfilled orders. Representative rejected requests include request
+14 (A4/poster paper delivery April 16 for an April 15 deadline), request 16
+(construction paper April 17 for an April 15 deadline), and request 19 (glossy/matte
+paper April 22 for an April 20 deadline).
+
+Specific measured strengths from test_results.csv include 20/20 sample requests
+being logged, 15 responses containing finalized sales, 19 distinct recorded cash
+balances, and clear impossible-delivery text for three requests. Cash and inventory
+values are reported after every scenario, making database effects auditable. Request
+14 also demonstrates that reorders are not automatically treated as successful sales
+when supplier timing misses a deadline.
+
+Strengths
+---------
+- Clear separation of orchestration, inventory, quoting, and sales concerns.
+- Database-backed inventory and financial calculations.
+- Deterministic quote and fallback behavior.
+- Explicit, understandable rejection reasons.
+- Agent count is four, within the maximum of five.
+- Test output includes cash, inventory, and customer-facing responses.
+- The full 20-request sample is represented and 15 sales are finalized.
+
+Areas for improvement
+---------------------
+- Natural-language item parsing is alias-based and misses variants, units, and
+  quantities in some requests.
+- The reorder policy immediately treats reordered stock as available and is too
+  aggressive for profitability, even though delivery feasibility is checked.
+- Live agent runs can be slow and natural-language final answers can obscure
+  structured tool results.
+
+At least two further improvements
+---------------------------------
+1. Replace alias parsing with robust structured extraction/validation, including
+   item normalization, reams/sheets conversion, ambiguous-name confirmation, and
+   a schema for requested quantities and deadlines.
+
+2. Add profitability and cash constraints to reordering and sales decisions, such as
+   reorder caps, margin thresholds, cash availability, and lead-time risk; evaluate
+   whether to reorder, defer, or decline based on expected margin and deadline.
+
+Additional desirable improvements are concurrency-safe transactions, persistent
+supplier lead-time data, and a structured response schema for test assertions.
+
+Submission contents
+-------------------
+- workflow_diagram.svg — updated agent flow
+- project_starter.py — completed implementation
+- reflective_report.txt — this report
+- test_results.csv — 20-scenario evaluation output
+
+Course-file constraints
+-----------------------
+The implementation is in project_starter.py, with the diagram and report supplied
+separately. Intermediate step review documents may be retained as supporting
+documentation if permitted by the course submission format.

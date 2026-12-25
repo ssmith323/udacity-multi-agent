@@ -1,0 +1,35 @@
+Step 3 — Framework Selection
+=============================
+
+Selected framework
+------------------
+smolagents
+
+Decision
+--------
+I selected smolagents for this project. It provides ToolCallingAgent and a tool
+decorator that let the inventory, quoting, and sales responsibilities be implemented
+as separate agents with database-backed Python tools. It is also compatible with an
+OpenAI-compatible API, which is the configuration used by this starter project.
+
+Alignment with the project
+--------------------------
+- Supports multiple agents operating within the five-agent maximum.
+- Supports Python tools for SQLite, inventory, quote-history, cash, and reporting
+  helpers.
+- Supports text-based prompts and responses.
+- Its OpenAI-compatible model interface can connect to the Udacity proxy.
+- Its ToolCallingAgent structure fits the routing and specialist-agent workflow in
+  Step 1.
+
+Configuration
+-------------
+The project is intended to use gpt-6-luna through the OpenAI-compatible proxy,
+with reasoning_effort="none". The project .env supplies API credentials/base URL,
+and project_starter.py creates an OpenAIModel subclass that disables smolagents'
+stop parameter for compatibility with the course model.
+
+Verification
+------------
+smolagents 1.26.2 imports successfully in the project Python 3.12 virtual
+environment, including OpenAIModel, ToolCallingAgent, and tool.
